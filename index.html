@@ -8,7 +8,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body, html {
       width: 100%; height: 100%; overflow: hidden;
-      background: #000000;
+      background: #060913;
       color: #f5f5f5;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
@@ -22,157 +22,116 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
       opacity: 0; pointer-events: none;
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      transition: opacity 0.8s ease, transform 0.8s ease;
       transform: scale(0.97);
     }
-    .screen.active {
-      opacity: 1; pointer-events: auto; transform: scale(1);
-    }
+    .screen.active { opacity: 1; pointer-events: auto; transform: scale(1); }
 
-    /* Screen 1: Intro */
     .intro-text {
       font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 2.3rem;
-      color: #ffffff;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.45);
+      font-size: 2.5rem; color: #fff7e6;
+      text-shadow: 0 0 24px rgba(255, 224, 160, 0.55);
     }
     .intro-sub {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.55);
-      letter-spacing: 2px;
-      text-transform: uppercase;
+      margin-top: 10px; font-size: 0.82rem;
+      color: rgba(255, 240, 210, 0.6); letter-spacing: 2px; text-transform: uppercase;
     }
 
-    /* Screen 2: Envelope */
-    .env-wrapper {
-      cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 24px;
-    }
+    /* Envelope */
+    .env-wrapper { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 24px; }
     .envelope {
-      position: relative;
-      width: 290px; height: 190px;
-      background: linear-gradient(145deg, #1b1b1e, #0e0e10);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      position: relative; width: 290px; height: 190px;
+      background: linear-gradient(145deg, #1b1b22, #0d0d14);
+      border: 1px solid rgba(255, 232, 185, 0.22);
       border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-      transition: transform 0.4s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 220, 150, 0.08);
+      overflow: hidden; transition: transform 0.4s ease;
     }
     .envelope:hover { transform: scale(1.03); }
     .flap {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: linear-gradient(180deg, #252529, #141417);
+      background: linear-gradient(180deg, #25252e, #12121a);
       clip-path: polygon(0 0, 100% 0, 50% 56%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 232, 185, 0.18);
       transform-origin: top center;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 3;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); z-index: 3;
     }
     .envelope.open .flap { transform: rotateX(180deg); }
     .seal {
-      position: absolute; top: 53%; left: 50%;
-      transform: translate(-50%, -50%);
+      position: absolute; top: 53%; left: 50%; transform: translate(-50%, -50%);
       width: 48px; height: 48px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffffff, #bdbdbd);
-      color: #09090b;
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
+      background: radial-gradient(circle at 30% 30%, #fff6df, #c9a96e);
+      color: #100e0a; font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
       font-size: 1.7rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
-      z-index: 4;
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      box-shadow: 0 0 22px rgba(255, 225, 160, 0.6);
+      z-index: 4; transition: opacity 0.4s ease, transform 0.4s ease;
     }
     .envelope.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
     .env-name {
       position: absolute; bottom: 20px; width: 100%;
       font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 1.85rem; color: #ffffff;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
-      z-index: 2;
+      font-size: 1.85rem; color: #fff6e5; z-index: 2;
     }
-    .env-hint {
-      font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);
-      letter-spacing: 0.5px;
-      animation: pulse 2s infinite;
-    }
+    .env-hint { font-size: 0.9rem; color: rgba(255, 240, 210, 0.72); animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 
-    /* Screen 3: Love Letter */
+    /* Letter */
     .letter-card {
       max-width: 390px; width: 100%;
-      background: rgba(14, 14, 16, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      padding: 28px 24px;
-      text-align: left;
+      background: rgba(14, 16, 26, 0.92);
+      border: 1px solid rgba(255, 232, 185, 0.16);
+      border-radius: 18px; padding: 28px 24px; text-align: left;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(10px);
     }
     .letter-card h2 {
       font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 2rem; color: #ffffff; margin-bottom: 14px; font-weight: 400;
+      font-size: 2rem; color: #fff6e5; margin-bottom: 14px; font-weight: 400;
     }
-    .letter-card p {
-      font-size: 0.92rem; line-height: 1.7; color: rgba(255, 255, 255, 0.88); margin-bottom: 12px;
-    }
+    .letter-card p { font-size: 0.92rem; line-height: 1.7; color: rgba(255, 248, 235, 0.88); margin-bottom: 12px; }
     .signature {
-      text-align: right;
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 1.6rem; color: #ffffff;
-      margin-top: 12px;
+      text-align: right; font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
+      font-size: 1.6rem; color: #fff6e5; margin-top: 12px;
     }
     .btn {
       display: block; width: 100%; margin-top: 20px;
       padding: 13px 22px; border: none; border-radius: 999px;
-      background: #ffffff;
-      color: #050507;
+      background: #fff6e5; color: #0b0d14;
       font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
-      transition: transform 0.2s ease;
+      box-shadow: 0 0 24px rgba(255, 230, 180, 0.35);
     }
-    .btn:active { transform: scale(0.96); }
 
-    /* Screen 4: Multi-Language Galaxy -> Crisp Natural Portrait */
+    /* Galaxy Canvas */
     #galaxyCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 12;
-      touch-action: none;
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 12; touch-action: none;
     }
     .galaxy-ui {
-      position: fixed; bottom: 52px; left: 0; width: 100%;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-      z-index: 15; pointer-events: none;
-      transition: opacity 0.6s ease;
+      position: fixed; bottom: 54px; left: 0; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      z-index: 15; pointer-events: none; transition: opacity 0.6s ease;
     }
     .galaxy-ui.hidden { opacity: 0; }
     .tap-btn {
-      pointer-events: auto;
-      padding: 12px 34px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 0.98rem; font-weight: 600; cursor: pointer;
-      box-shadow: 0 0 28px rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(8px);
+      pointer-events: auto; padding: 13px 34px; border-radius: 999px;
+      border: none; background: rgba(255, 255, 255, 0.92); color: #161822;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      box-shadow: 0 0 32px rgba(255, 238, 200, 0.5);
     }
-    .galaxy-label { font-size: 0.85rem; color: rgba(255, 255, 255, 0.68); letter-spacing: 0.6px; }
 
-    /* Final Portrait Caption */
+    /* Portrait Name */
     .portrait-ui {
-      position: fixed; bottom: 26px; left: 0; width: 100%;
+      position: fixed; bottom: 34px; left: 0; width: 100%;
       text-align: center; z-index: 16; pointer-events: none;
-      opacity: 0; transition: opacity 1.4s ease;
+      opacity: 0; transition: opacity 1.6s ease;
     }
     .portrait-ui.show { opacity: 1; }
     .portrait-name {
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 3rem; color: #ffffff;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.6);
-      line-height: 1.05;
-    }
-    .portrait-sub {
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 1.35rem; color: rgba(255, 255, 255, 0.8); margin-top: 2px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic; font-weight: 700;
+      font-size: 2.8rem; color: #fffaf0;
+      text-shadow: 0 0 22px rgba(255, 224, 165, 0.65);
+      letter-spacing: 1px;
     }
   </style>
 </head>
@@ -180,13 +139,11 @@
 
   <canvas id="bgCanvas"></canvas>
 
-  <!-- Screen 1: Intro -->
   <div id="s1" class="screen active">
     <div class="intro-text">Manu</div>
     <div class="intro-sub">this one is for you</div>
   </div>
 
-  <!-- Screen 2: Envelope -->
   <div id="s2" class="screen">
     <div class="env-wrapper" id="openEnvBtn">
       <div class="envelope" id="envelope">
@@ -198,7 +155,6 @@
     </div>
   </div>
 
-  <!-- Screen 3: New Year Letter -->
   <div id="s3" class="screen">
     <div class="letter-card">
       <h2>Dear Manu,</h2>
@@ -210,104 +166,64 @@
     </div>
   </div>
 
-  <!-- Screen 4: Multi-Language "I love you" Galaxy + Crisp Portrait -->
   <canvas id="galaxyCanvas" style="display:none;"></canvas>
   <div class="galaxy-ui hidden" id="galaxyUI">
-    <div class="galaxy-label">galaxy ghumao</div>
     <button class="tap-btn" id="tapGalaxyBtn">Mujhe tap karo ✨</button>
   </div>
   <div class="portrait-ui" id="portraitUI">
     <div class="portrait-name">Manu</div>
-    <div class="portrait-sub">Taaron se bana, sirf tumhare liye</div>
   </div>
 
   <script>
-    // Twinkling background stars
+    // Deep navy-black starfield
     const bgCanvas = document.getElementById('bgCanvas');
     const bgCtx = bgCanvas.getContext('2d');
     let bgW, bgH, bgStars = [];
     function resizeBg() {
       bgW = bgCanvas.width = window.innerWidth;
       bgH = bgCanvas.height = window.innerHeight;
-      bgStars = Array.from({ length: 90 }, () => ({
-        x: Math.random() * bgW,
-        y: Math.random() * bgH,
-        r: Math.random() * 1.2 + 0.3,
-        o: Math.random() * 0.55 + 0.15
+      bgStars = Array.from({ length: 110 }, () => ({
+        x: Math.random() * bgW, y: Math.random() * bgH,
+        r: Math.random() * 1.1 + 0.25, o: Math.random() * 0.55 + 0.15
       }));
     }
     resizeBg();
     window.addEventListener('resize', resizeBg);
     function drawBg() {
-      bgCtx.clearRect(0, 0, bgW, bgH);
+      bgCtx.fillStyle = '#060913';
+      bgCtx.fillRect(0, 0, bgW, bgH);
       for (const s of bgStars) {
-        bgCtx.fillStyle = `rgba(255, 255, 255, ${s.o})`;
-        bgCtx.beginPath();
-        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        bgCtx.fill();
+        bgCtx.fillStyle = `rgba(255, 248, 232, ${s.o})`;
+        bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
       }
       requestAnimationFrame(drawBg);
     }
     drawBg();
 
-    // Screen transitions
-    const s1 = document.getElementById('s1');
-    const s2 = document.getElementById('s2');
-    const s3 = document.getElementById('s3');
-    const envelope = document.getElementById('envelope');
-    const openEnvBtn = document.getElementById('openEnvBtn');
-    const openGiftBtn = document.getElementById('openGiftBtn');
-
-    setTimeout(() => {
-      s1.classList.remove('active');
-      s2.classList.add('active');
-    }, 2000);
-
-    openEnvBtn.addEventListener('click', () => {
-      envelope.classList.add('open');
-      setTimeout(() => {
-        s2.classList.remove('active');
-        s3.classList.add('active');
-      }, 950);
+    // Flow
+    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
+    setTimeout(() => { s1.classList.remove('active'); s2.classList.add('active'); }, 1900);
+    document.getElementById('openEnvBtn').addEventListener('click', () => {
+      document.getElementById('envelope').classList.add('open');
+      setTimeout(() => { s2.classList.remove('active'); s3.classList.add('active'); }, 900);
+    });
+    document.getElementById('openGiftBtn').addEventListener('click', () => {
+      s3.classList.remove('active'); startUniverse();
     });
 
-    openGiftBtn.addEventListener('click', () => {
-      s3.classList.remove('active');
-      startUniverse();
-    });
-
-    // Multi-language "I love you" phrases
-    const lovePhrases = [
-      'I love you',
-      'मैं तुमसे प्यार करता हूँ',
-      'Je t\'aime',
-      'Te amo',
-      'Ti amo',
-      'Ich liebe dich',
-      '愛してる',
-      '사랑해',
-      'Eu te amo',
-      'Я тебя люблю',
-      'أحبك',
-      'Seni seviyorum',
-      'Ik hou van jou',
-      'Σ\'αγαπώ',
-      'Main tainu pyar karda'
+    const loveWords = [
+      'I love you', 'Te amo', 'Je t’aime', 'Ti amo', 'Ich liebe dich',
+      '愛してる', '사랑해', 'Eu te amo', 'Я тебя люблю', 'أحبك',
+      'Seni seviyorum', 'Ik hou van jou', 'Σ’αγαπώ', 'मैं तुमसे प्यार करता हूँ'
     ];
 
     const gCanvas = document.getElementById('galaxyCanvas');
     const gCtx = gCanvas.getContext('2d');
     const galaxyUI = document.getElementById('galaxyUI');
-    const tapGalaxyBtn = document.getElementById('tapGalaxyBtn');
     const portraitUI = document.getElementById('portraitUI');
 
-    let gw, gh;
-    let mode = 'galaxy'; // 'galaxy' -> 'spin' -> 'morph'
-    let particles = [];
-    let angleOffset = 0;
-    let spinSpeed = 0.0055;
-    let morphProgress = 0;
-    let photoCanvas = null;
+    let gw, gh, mode = 'galaxy', angleOffset = 0, spinSpeed = 0.0045;
+    let galaxyStreaks = [], scanRows = [], revealProgress = 0;
 
     function startUniverse() {
       gCanvas.style.display = 'block';
@@ -315,183 +231,144 @@
       gh = gCanvas.height = window.innerHeight;
       galaxyUI.classList.remove('hidden');
 
+      buildTextGalaxy();
+
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.src = '1000042762.jpg';
-      img.onload = () => {
-        preparePerfectPhoto(img);
-        animate();
-      };
-      img.onerror = () => {
-        initFallbackGalaxy();
-        animate();
-      };
+      img.onload = () => { buildHorizontalScanPortrait(img); animate(); };
+      img.onerror = () => animate();
     }
 
-    function preparePerfectPhoto(img) {
-      const maxW = Math.min(gw * 0.88, 380);
-      const maxH = Math.min(gh * 0.66, 480);
-      const scale = Math.min(maxW / img.width, maxH / img.height);
-      const iw = Math.floor(img.width * scale);
-      const ih = Math.floor(img.height * scale);
-      const ox = (gw - iw) / 2;
-      const oy = (gh - ih) / 2 - 24;
+    function buildTextGalaxy() {
+      galaxyStreaks = [];
+      const count = 950;
+      const maxR = Math.min(gw * 0.44, gh * 0.34, 240);
+      for (let i = 0; i < count; i++) {
+        const arm = i % 3;
+        const t = Math.pow(Math.random(), 0.78);
+        const r = 12 + t * maxR;
+        const theta = (arm * Math.PI * 2) / 3 + t * 5.2 + (Math.random() - 0.5) * 0.52;
+        const isWarm = Math.random() > 0.35;
+        galaxyStreaks.push({
+          r, theta,
+          len: 8 + Math.random() * 24,
+          text: loveWords[i % loveWords.length],
+          alpha: 0.35 + (1 - t * 0.6) * 0.6,
+          color: isWarm ? '255, 242, 214' : '220, 232, 255',
+          isText: Math.random() > 0.42
+        });
+      }
+    }
 
-      photoCanvas = document.createElement('canvas');
-      photoCanvas.width = gw;
-      photoCanvas.height = gh;
-      const pCtx = photoCanvas.getContext('2d');
-      pCtx.drawImage(img, ox, oy, iw, ih);
+    function buildHorizontalScanPortrait(img) {
+      const targetH = Math.min(gh * 0.68, 520);
+      const scale = targetH / img.height;
+      const iw = Math.min(Math.floor(img.width * scale), Math.floor(gw * 0.92));
+      const ih = Math.floor(img.height * (iw / img.width));
+      const ox = Math.floor((gw - iw) / 2);
+      const oy = Math.floor((gh - ih) / 2) - 22;
 
-      const srcData = pCtx.getImageData(ox, oy, iw, ih).data;
+      const off = document.createElement('canvas');
+      off.width = gw; off.height = gh;
+      const oCtx = off.getContext('2d');
+      oCtx.drawImage(img, ox, oy, iw, ih);
+      const data = oCtx.getImageData(0, 0, gw, gh).data;
 
-      // Soft radial mask so portrait blends smoothly into black space
-      pCtx.globalCompositeOperation = 'destination-in';
-      const grad = pCtx.createRadialGradient(
-        gw / 2, oy + ih * 0.48, iw * 0.28,
-        gw / 2, oy + ih * 0.48, Math.max(iw, ih) * 0.56
-      );
-      grad.addColorStop(0, 'rgba(0,0,0,1)');
-      grad.addColorStop(0.75, 'rgba(0,0,0,0.92)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      pCtx.fillStyle = grad;
-      pCtx.fillRect(0, 0, gw, gh);
-      pCtx.globalCompositeOperation = 'source-over';
+      scanRows = [];
+      const rowStep = 3;
+      const colStep = 2;
 
-      particles = [];
-      const step = Math.max(3, Math.floor(Math.sqrt((iw * ih) / 4800)));
-      const maxR = Math.min(gw, gh) * 0.44;
-      let idxCounter = 0;
+      for (let y = oy; y < oy + ih; y += rowStep) {
+        const segs = [];
+        for (let x = ox; x < ox + iw; x += colStep) {
+          const idx = (y * gw + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+          if (a < 80) continue;
 
-      for (let y = 0; y < ih; y += step) {
-        for (let x = 0; x < iw; x += step) {
-          const i = (y * iw + x) * 4;
-          const r = srcData[i], g = srcData[i + 1], b = srcData[i + 2], a = srcData[i + 3];
-          const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-          if (a < 100 || lum < 0.08) continue;
+          let lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+          lum = Math.max(0, Math.min(1, (lum - 0.14) * 1.45));
 
-          const nx = (x - iw / 2) / (iw * 0.52);
-          const ny = (y - ih * 0.48) / (ih * 0.52);
-          if (nx * nx + ny * ny > 1.05) continue;
+          const nx = (x - (ox + iw / 2)) / (iw * 0.52);
+          const ny = (y - (oy + ih * 0.48)) / (ih * 0.52);
+          const mask = Math.max(0, 1 - Math.pow(nx * nx + ny * ny, 1.55) * 0.72);
+          const intensity = lum * mask;
 
-          const arm = idxCounter % 5;
-          const dist = Math.pow(Math.random(), 0.72) * maxR;
-          const spiralAngle = (arm * Math.PI * 2) / 5 + dist * 0.032 + (Math.random() - 0.5) * 0.45;
-          const phrase = lovePhrases[idxCounter % lovePhrases.length];
-          idxCounter++;
-
-          particles.push({
-            dist,
-            angle: spiralAngle,
-            x: gw / 2 + Math.cos(spiralAngle) * dist,
-            y: gh / 2 + Math.sin(spiralAngle) * dist * 0.34,
-            tx: ox + x,
-            ty: oy + y,
-            color: `rgb(${r},${g},${b})`,
-            lum,
-            size: lum > 0.6 ? 1.7 : 1.2,
-            phrase,
-            ease: 0.032 + Math.random() * 0.04,
-            // Show phrase on a sparse, readable fraction of particles so it looks classy and never cluttered
-            isWord: idxCounter % 18 === 0
+          if (intensity > 0.09) {
+            segs.push({ x, intensity });
+          }
+        }
+        if (segs.length) {
+          scanRows.push({
+            y,
+            segs,
+            offset: (Math.random() - 0.5) * gw * 1.35,
+            delay: Math.random() * 0.42
           });
         }
       }
     }
 
-    function initFallbackGalaxy() {
-      particles = [];
-      const maxR = Math.min(gw, gh) * 0.44;
-      for (let i = 0; i < 2800; i++) {
-        const arm = i % 5;
-        const dist = Math.pow(Math.random(), 0.72) * maxR;
-        const spiralAngle = (arm * Math.PI * 2) / 5 + dist * 0.032 + (Math.random() - 0.5) * 0.45;
-        particles.push({
-          dist,
-          angle: spiralAngle,
-          x: gw / 2, y: gh / 2,
-          tx: gw / 2, ty: gh / 2,
-          color: '#ffffff',
-          lum: 0.8,
-          size: 1.5,
-          phrase: lovePhrases[i % lovePhrases.length],
-          ease: 0.04,
-          isWord: i % 18 === 0
-        });
-      }
-    }
-
-    tapGalaxyBtn.addEventListener('click', () => {
+    document.getElementById('tapGalaxyBtn').addEventListener('click', () => {
       if (mode !== 'galaxy') return;
       galaxyUI.classList.add('hidden');
       mode = 'spin';
       setTimeout(() => {
-        mode = 'morph';
-        setTimeout(() => {
-          portraitUI.classList.add('show');
-        }, 2800);
-      }, 1700);
+        mode = 'reveal';
+        revealProgress = 0;
+        setTimeout(() => portraitUI.classList.add('show'), 2600);
+      }, 1500);
     });
 
     function animate() {
-      gCtx.fillStyle = mode === 'morph' ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.22)';
+      gCtx.fillStyle = mode === 'reveal' ? 'rgba(6, 9, 19, 0.36)' : 'rgba(6, 9, 19, 0.28)';
       gCtx.fillRect(0, 0, gw, gh);
 
-      gCtx.textAlign = 'center';
-      gCtx.textBaseline = 'middle';
-
       if (mode === 'galaxy' || mode === 'spin') {
-        if (mode === 'spin') spinSpeed = Math.min(0.11, spinSpeed + 0.0024);
+        if (mode === 'spin') spinSpeed = Math.min(0.095, spinSpeed + 0.0022);
         angleOffset += spinSpeed;
 
-        const grad = gCtx.createRadialGradient(gw / 2, gh / 2, 0, gw / 2, gh / 2, 115);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-        grad.addColorStop(0.3, 'rgba(210, 220, 255, 0.22)');
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        gCtx.fillStyle = grad;
-        gCtx.beginPath();
-        gCtx.arc(gw / 2, gh / 2, 115, 0, Math.PI * 2);
-        gCtx.fill();
+        const cx = gw / 2, cy = gh / 2 - 20;
+        const core = gCtx.createRadialGradient(cx, cy, 0, cx, cy, 95);
+        core.addColorStop(0, 'rgba(255, 252, 240, 0.95)');
+        core.addColorStop(0.28, 'rgba(255, 224, 165, 0.38)');
+        core.addColorStop(1, 'rgba(6, 9, 19, 0)');
+        gCtx.fillStyle = core;
+        gCtx.beginPath(); gCtx.arc(cx, cy, 95, 0, Math.PI * 2); gCtx.fill();
 
-        const tilt = mode === 'spin' ? Math.min(0.75, 0.34 + spinSpeed * 4.5) : 0.34;
-        gCtx.font = 'bold 8.5px -apple-system, BlinkMacSystemFont, sans-serif';
-        for (const p of particles) {
-          const a = p.angle + angleOffset;
-          p.x = gw / 2 + Math.cos(a) * p.dist;
-          p.y = gh / 2 + Math.sin(a) * p.dist * tilt;
-          const alpha = 0.35 + p.lum * 0.65;
-          gCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-          if (p.isWord && p.dist > 35) {
-            gCtx.fillText(p.phrase, p.x, p.y);
-          } else {
-            gCtx.fillRect(p.x, p.y, p.size, p.size);
-          }
-        }
-      } else if (mode === 'morph') {
-        morphProgress = Math.min(1, morphProgress + 0.009);
-
-        if (photoCanvas && morphProgress > 0.22) {
-          const imgAlpha = Math.min(0.92, (morphProgress - 0.22) / 0.65);
-          gCtx.globalAlpha = imgAlpha;
-          gCtx.drawImage(photoCanvas, 0, 0);
-          gCtx.globalAlpha = 1;
-        }
-
-        const particleAlpha = morphProgress > 0.65 ? Math.max(0.22, 1 - (morphProgress - 0.65) * 2.1) : 0.95;
-        gCtx.globalAlpha = particleAlpha;
+        const tilt = mode === 'spin' ? Math.min(0.62, 0.34 + spinSpeed * 3) : 0.34;
         gCtx.font = '6px -apple-system, BlinkMacSystemFont, sans-serif';
+        gCtx.textAlign = 'center';
 
-        for (const p of particles) {
-          p.x += (p.tx - p.x) * p.ease;
-          p.y += (p.ty - p.y) * p.ease;
-          gCtx.fillStyle = p.color;
-          if (p.isWord) {
-            gCtx.fillText(p.phrase, p.x, p.y);
+        for (const s of galaxyStreaks) {
+          const a = s.theta + angleOffset;
+          const x = cx + Math.cos(a) * s.r;
+          const y = cy + Math.sin(a) * s.r * tilt;
+          gCtx.fillStyle = `rgba(${s.color}, ${s.alpha})`;
+          if (s.isText) {
+            gCtx.fillText(s.text, x, y);
           } else {
-            gCtx.fillRect(p.x, p.y, p.size, p.size);
+            gCtx.fillRect(x - s.len / 2, y, s.len, 1.3);
           }
         }
-        gCtx.globalAlpha = 1;
+      } else if (mode === 'reveal') {
+        revealProgress = Math.min(1, revealProgress + 0.011);
+        for (let i = 0; i < scanRows.length; i++) {
+          const row = scanRows[i];
+          const p = Math.max(0, Math.min(1, (revealProgress - row.delay * 0.65) / 0.52));
+          const ease = 1 - Math.pow(1 - p, 3);
+          const ox = row.offset * (1 - ease);
+
+          for (let j = 0; j < row.segs.length; j++) {
+            const sg = row.segs[j];
+            const b = sg.intensity;
+            const cr = 255;
+            const cg = Math.floor(220 + b * 35);
+            const cb = Math.floor(175 + b * 75);
+            gCtx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(b * ease).toFixed(2)})`;
+            gCtx.fillRect(sg.x + ox, row.y, 2.2, 1.6);
+          }
+        }
       }
 
       requestAnimationFrame(animate);
