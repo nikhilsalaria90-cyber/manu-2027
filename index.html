@@ -3,161 +3,453 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy New Year 2027, Manu</title>
+  <title>Manu // 2027</title>
   <style>
-    :root { --bg: #ffffff; --surface: #f8f9fa; --border: #e8eaed; --text: #202124; --text-secondary: #5f6368; --accent: #d93025; --radius: 16px; }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 40px; }
-    .container { width: 100%; max-width: 480px; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--accent); }
-    .year-tag { font-size: 12px; font-weight: 500; color: var(--text-secondary); background: var(--surface); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
-    .tabs { display: flex; gap: 6px; background: var(--surface); padding: 4px; border-radius: 12px; margin-bottom: 28px; border: 1px solid var(--border); }
-    .tab-btn { flex: 1; border: none; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 9px 6px; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; }
-    .tab-btn.active { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-    .panel { display: none; animation: fadeIn 0.35s ease; }
-    .panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    h1 { font-family: Georgia, serif; font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 12px; color: var(--text); }
-    .lead { font-size: 15px; color: var(--text-secondary); margin-bottom: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 20px; margin-bottom: 16px; }
-    .card p { font-size: 14.5px; color: var(--text); margin-bottom: 12px; }
-    .card p:last-child { margin-bottom: 0; }
-    .sign { margin-top: 16px; font-size: 13.5px; font-weight: 600; color: var(--accent); text-align: right; }
-    .list-item { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-    .list-item strong { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 4px; }
-    .list-item span { font-size: 13.5px; color: var(--text-secondary); display: block; }
-    .hacker-box { background: #050807; border: 1px solid #1b3d28; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22); margin-bottom: 16px; position: relative; }
-    .hacker-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0a120e; border-bottom: 1px solid #1b3d28; font-family: monospace; font-size: 11px; color: #39ff88; }
-    .dots { display: flex; gap: 6px; }
-    .dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
-    .dots i:nth-child(1) { background: #ff5f56; }
-    .dots i:nth-child(2) { background: #ffbd2e; }
-    .dots i:nth-child(3) { background: #27c93f; }
-    .canvas-wrap { position: relative; width: 100%; background: #050807; display: flex; align-items: center; justify-content: center; min-height: 380px; overflow: hidden; }
-    canvas { width: 100%; height: auto; display: block; }
-    .scanline { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #39ff88, transparent); box-shadow: 0 0 12px #39ff88; top: 0; opacity: 0; pointer-events: none; }
-    .terminal-log { padding: 8px 14px; background: #070d0a; border-top: 1px solid #142c1e; font-family: monospace; font-size: 10.5px; color: #5ee697; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .progress-wrap { height: 3px; width: 100%; background: #0d1f15; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #39ff88); box-shadow: 0 0 8px #39ff88; }
-    .portrait-caption { padding: 14px 18px; text-align: center; background: #0a100d; border-top: 1px solid #1b3d28; }
-    .portrait-caption p { font-family: monospace; font-size: 13px; font-weight: 600; color: #39ff88; margin-bottom: 2px; }
-    .portrait-caption span { font-size: 11.5px; color: #8ab49b; }
-    .btn-row { display: flex; gap: 10px; margin-top: 8px; }
-    .btn { width: 100%; border: none; background: var(--text); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 500; padding: 13px 16px; border-radius: 12px; cursor: pointer; transition: opacity 0.2s ease, transform 0.15s ease; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn:active { transform: scale(0.98); opacity: 0.9; }
-    footer { margin-top: 32px; text-align: center; font-size: 12px; color: var(--text-secondary); }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #020804;
+      color: #d8ffe8;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    canvas#bgCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+    }
+
+    .screen {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      transform: scale(0.96);
+    }
+    .screen.active {
+      opacity: 1; pointer-events: auto; transform: scale(1);
+    }
+
+    /* Screen 1: Intro */
+    .intro-text {
+      font-size: 1.5rem;
+      color: #e6fff0;
+      text-shadow: 0 0 18px rgba(0, 255, 136, 0.7);
+      letter-spacing: 0.5px;
+    }
+    .intro-sub {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #00ff88;
+      opacity: 0.8;
+    }
+
+    /* Screen 2: Envelope */
+    .env-wrapper {
+      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
+    }
+    .envelope {
+      position: relative;
+      width: 280px; height: 185px;
+      background: linear-gradient(145deg, #0b1f14, #05120b);
+      border: 1px solid rgba(0, 255, 136, 0.45);
+      border-radius: 10px;
+      box-shadow: 0 0 40px rgba(0, 255, 136, 0.2), inset 0 0 20px rgba(0, 255, 136, 0.08);
+      overflow: hidden;
+      transition: transform 0.4s ease;
+    }
+    .envelope:hover { transform: scale(1.03); }
+    .flap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(180deg, #0f2c1c, #07190f);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      border-bottom: 1px solid rgba(0, 255, 136, 0.5);
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+    }
+    .seal {
+      position: absolute; top: 52%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px; height: 48px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #00ff99, #008844);
+      color: #021208;
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 1.7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+      z-index: 4;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .envelope.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+    .env-name {
+      position: absolute; bottom: 18px; width: 100%;
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 1.6rem; color: #00ff88;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+      z-index: 2;
+    }
+    .env-hint {
+      font-size: 0.9rem; color: #9effcc; opacity: 0.85;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+    /* Screen 3: Letter */
+    .letter-card {
+      max-width: 380px; width: 100%;
+      background: rgba(5, 18, 11, 0.88);
+      border: 1px solid rgba(0, 255, 136, 0.4);
+      border-radius: 16px;
+      padding: 26px 22px;
+      text-align: left;
+      box-shadow: 0 0 35px rgba(0, 255, 136, 0.18);
+      backdrop-filter: blur(8px);
+    }
+    .letter-card h2 {
+      font-size: 1.1rem; color: #00ff88; margin-bottom: 14px;
+    }
+    .letter-card p {
+      font-size: 0.84rem; line-height: 1.65; color: #d8ffe8; margin-bottom: 12px;
+    }
+    .signature {
+      text-align: right;
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 1.5rem; color: #00ff88;
+      margin-top: 10px;
+    }
+    .btn {
+      display: block; width: 100%; margin-top: 18px;
+      padding: 13px 20px; border: none; border-radius: 999px;
+      background: linear-gradient(90deg, #00cc66, #00ff88);
+      color: #021208; font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    /* Screen 4: Galaxy + Morph Canvas */
+    #galaxyCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 12;
+      touch-action: none;
+    }
+    .galaxy-ui {
+      position: fixed; bottom: 48px; left: 0; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      z-index: 15; pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    .galaxy-ui.hidden { opacity: 0; }
+    .tap-btn {
+      pointer-events: auto;
+      padding: 12px 34px; border-radius: 999px;
+      border: 1px solid #00ff88;
+      background: rgba(0, 255, 136, 0.16);
+      color: #e6fff0; font-family: 'Courier New', Courier, monospace;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 255, 136, 0.45);
+      backdrop-filter: blur(4px);
+    }
+    .galaxy-label { font-size: 0.8rem; color: #9effcc; letter-spacing: 1px; }
+
+    /* Final Portrait Caption */
+    .portrait-ui {
+      position: fixed; bottom: 32px; left: 0; width: 100%;
+      text-align: center; z-index: 16; pointer-events: none;
+      opacity: 0; transition: opacity 1.2s ease;
+    }
+    .portrait-ui.show { opacity: 1; }
+    .portrait-name {
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 2.6rem; color: #e6fff0;
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.9);
+      line-height: 1.1;
+    }
+    .portrait-sub {
+      font-size: 0.9rem; color: #00ff88; margin-top: 2px;
+    }
+    .portrait-tip {
+      font-size: 0.72rem; color: #a8ffd1; opacity: 0.75; margin-top: 6px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header><div class="brand"><span class="brand-dot"></span>For Manu</div><div class="year-tag">New Year 2027</div></header>
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" onclick="showTab(0)">Note</button>
-      <button class="tab-btn" onclick="showTab(1)">Why You</button>
-      <button class="tab-btn" onclick="showTab(2)">2027</button>
-      <button class="tab-btn" onclick="showTab(3)">Always</button>
-    </nav>
-    <section class="panel active" id="tab-0">
-      <h1>Happy New Year, Manu.</h1>
-      <p class="lead">2026 khatam ho raha hai, toh socha simple aur seedhe shabdon mein kuch keh doon.</p>
-      <div class="card">
-        <p>Sach boloon toh poore saal mein jitni bhi cheezein hui, un sab mein sabse achi aur sukoon dene wali cheez sirf tu rahi.</p>
-        <p>Mera din kitna bhi lamba ya thaka hua kyun na ho, teri ek awaaz ya normal sa message bhi sab theek kar deta hai.</p>
-        <p>Main shayad har baar bol kar express nahi kar paata, par tu mere liye sach mein bahut zaroori hai. Naya saal bhi tere saath hi chahiye.</p>
-        <div class="sign">— Sirf Tera</div>
-      </div>
-      <button class="btn" onclick="showTab(1)">Aage padh →</button>
-    </section>
-    <section class="panel" id="tab-1">
-      <h1>Jo baatein tujhe khaas banati hain.</h1>
-      <p class="lead">Chhoti chhoti cheezein jo shayad tujhe bhi pata nahi hongi.</p>
-      <div class="list-item"><strong>Teri Smile</strong><span>Tu jab normal bhi hasti hai na, aisa lagta hai sab stress gayab ho gaya.</span></div>
-      <div class="list-item"><strong>Teri Care</strong><span>Chhoti baaton ka dhyan rakhna... itna koi apna nahi samajhta jitna tu samajhti hai.</span></div>
-      <div class="list-item"><strong>Apni Conversations</strong><span>Bina kisi topic ke ghanton baat karna mera favourite time pass hai.</span></div>
-      <div class="list-item"><strong>Sirf Tu</strong><span>Bheed bahut hai, par mere liye sukoon ka matlab hamesha sirf tu hi hai.</span></div>
-      <button class="btn" onclick="showTab(2)">2027 ke liye →</button>
-    </section>
-    <section class="panel" id="tab-2">
-      <h1>Promises for 2027.</h1>
-      <p class="lead">Koi bade dialogue nahi, bas seedhe aur sachche vaade.</p>
-      <div class="list-item"><strong>Har situation mein saath</strong><span>Accha din ho ya mushkil, main hamesha tere side mein khada milunga.</span></div>
-      <div class="list-item"><strong>Pehle sununga</strong><span>Jab tu naraz hogi, ego side mein rakh kar pehle tujhe sununga aur manaaunga.</span></div>
-      <div class="list-item"><strong>Aur memories</strong><span>Is naye saal mein hum bina kisi jaldi ke aur zyada khoobsurat pal bitayenge.</span></div>
-      <button class="btn" onclick="showTab(3)">Last page →</button>
-    </section>
-    <section class="panel" id="tab-3">
-      <h1>Decrypting My Favorite Person.</h1>
-      <p class="lead">System live hai... numbers aur code se photo ban rahi hai.</p>
-      <div class="hacker-box">
-        <div class="hacker-bar"><div class="dots"><i></i><i></i><i></i></div><span id="statusTxt">INIT_DECRYPT... 0%</span></div>
-        <div class="canvas-wrap"><canvas id="matrixCanvas"></canvas><div class="scanline" id="scanline"></div></div>
-        <div class="terminal-log" id="terminalLog">&gt; connecting to heart.server...</div>
-        <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
-        <div class="portrait-caption"><p>&gt; I_LOVE_YOU_MANU.EXE</p><span>Happy New Year 2027</span></div>
-      </div>
-      <div class="btn-row"><button class="btn btn-outline" onclick="startMatrixReveal()">Replay Code ↻</button><button class="btn" onclick="showTab(0)">Home</button></div>
-    </section>
-    <footer>Made with love, only for Manu • 2027</footer>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Screen 1: Intro -->
+  <div id="s1" class="screen active">
+    <div class="intro-text">Manu, this one is for you ✨</div>
+    <div class="intro-sub">&gt; decrypting_2027_message...</div>
   </div>
+
+  <!-- Screen 2: Envelope -->
+  <div id="s2" class="screen">
+    <div class="env-wrapper" id="openEnvBtn">
+      <div class="envelope" id="envelope">
+        <div class="flap"></div>
+        <div class="seal">M</div>
+        <div class="env-name">Manu</div>
+      </div>
+      <div class="env-hint">open it, beautiful</div>
+    </div>
+  </div>
+
+  <!-- Screen 3: New Year Letter -->
+  <div id="s3" class="screen">
+    <div class="letter-card">
+      <h2>Happy New Year, Manu! 💚</h2>
+      <p>2026 ki sabse achi cheez tu hi thi — mera har mood, meri har subah, aur mera sukoon.</p>
+      <p>Thank you har late-night call, har cute smile, aur mujhe hamesha samajhne ke liye.</p>
+      <p>2027 mein mujhe bas tera haath apne haath mein chahiye — bina kisi ladai ke, sirf dher saare pyaar ke saath.</p>
+      <p>Maine taaron mein tere liye kuch chhupa kar rakha hai...</p>
+      <div class="signature">Always yours ❤️</div>
+      <button class="btn" id="openGiftBtn">open my New Year gift 🎁</button>
+    </div>
+  </div>
+
+  <!-- Screen 4: Universe Galaxy + Photo Morph -->
+  <canvas id="galaxyCanvas" style="display:none;"></canvas>
+  <div class="galaxy-ui hidden" id="galaxyUI">
+    <div class="galaxy-label">spin the galaxy</div>
+    <button class="tap-btn" id="tapGalaxyBtn">Tap!</button>
+  </div>
+  <div class="portrait-ui" id="portraitUI">
+    <div class="portrait-name">Manu</div>
+    <div class="portrait-sub">Happy New Year, my love</div>
+    <div class="portrait-tip">swipe sideways to turn back into stars</div>
+  </div>
+
   <script>
-    const tabs = document.querySelectorAll('.tab-btn');
-    const panels = document.querySelectorAll('.panel');
-    let animId = null; let imgLoaded = false;
-    const img = new Image(); img.crossOrigin = 'anonymous'; img.src = '1000042762.jpg';
-    img.onload = () => { imgLoaded = true; if (panels[3].classList.contains('active')) startMatrixReveal(); };
-    function showTab(index) {
-      tabs.forEach((t, i) => t.classList.toggle('active', i === index));
-      panels.forEach((p, i) => p.classList.toggle('active', i === index));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (index === 3) startMatrixReveal();
+    // Subtle background matrix/snow stars
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW, bgH, bgStars = [];
+    function resizeBg() {
+      bgW = bgCanvas.width = window.innerWidth;
+      bgH = bgCanvas.height = window.innerHeight;
+      bgStars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * bgW,
+        y: Math.random() * bgH,
+        r: Math.random() * 1.6 + 0.5,
+        vy: Math.random() * 0.4 + 0.15,
+        o: Math.random() * 0.6 + 0.2
+      }));
     }
-    const LOGS = ['> bypassing firewall... OK', '> loading encrypted image: 1000042762.jpg', '> scanning facial vectors & smile matrix...', '> injecting 0x4D414E55 [MANU] payload...', '> locking RGB channels with matrix keys...', '> decryption complete: 100% MATCH [MY_FAVORITE_PERSON]'];
-    function startMatrixReveal() {
-      if (animId) cancelAnimationFrame(animId);
-      const canvas = document.getElementById('matrixCanvas'); const ctx = canvas.getContext('2d');
-      const statusTxt = document.getElementById('statusTxt'); const progressBar = document.getElementById('progressBar');
-      const terminalLog = document.getElementById('terminalLog'); const scanline = document.getElementById('scanline');
-      const W = 450; const H = imgLoaded ? Math.round((img.height / img.width) * W) : 500;
-      canvas.width = W; canvas.height = H;
-      const off = document.createElement('canvas'); off.width = W; off.height = H;
-      const octx = off.getContext('2d'); let pixels = null;
-      if (imgLoaded) { octx.drawImage(img, 0, 0, W, H); pixels = octx.getImageData(0, 0, W, H).data; }
-      const chars = '0123456789ABCDEFMANUILOVEYOU#$*'; const cell = 6;
-      const cols = Math.floor(W / cell); const rows = Math.floor(H / cell); const grid = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          let cr = 57, cg = 255, cb = 136;
-          if (pixels) { const idx = ((r * cell) * W + (c * cell)) * 4; cr = pixels[idx]; cg = pixels[idx + 1]; cb = pixels[idx + 2]; }
-          const rowBias = (r / rows) * 0.65;
-          grid.push({ x: c * cell, y: r * cell + cell, cr, cg, cb, ch: chars[Math.floor(Math.random() * chars.length)], revealAt: Math.min(0.92, rowBias + Math.random() * 0.30) });
-        }
+    resizeBg();
+    window.addEventListener('resize', resizeBg);
+    function drawBg() {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      for (const s of bgStars) {
+        s.y += s.vy;
+        if (s.y > bgH) { s.y = -5; s.x = Math.random() * bgW; }
+        bgCtx.fillStyle = `rgba(0, 255, 136, ${s.o})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
       }
-      const duration = 6200; const start = performance.now();
-      function frame(now) {
-        const elapsed = now - start; const p = Math.min(1, elapsed / duration);
-        progressBar.style.width = Math.round(p * 100) + '%';
-        statusTxt.textContent = p < 1 ? 'DECODING_MANU.JPG... ' + Math.round(p * 100) + '%' : 'ACCESS_GRANTED // MANU.JPG';
-        terminalLog.textContent = LOGS[Math.min(LOGS.length - 1, Math.floor(p * LOGS.length))];
-        if (p < 0.98) { scanline.style.opacity = '1'; scanline.style.top = (p * 100) + '%'; } else { scanline.style.opacity = '0'; }
-        ctx.fillStyle = '#050807'; ctx.fillRect(0, 0, W, H); ctx.font = 'bold 5.8px monospace';
-        for (let i = 0; i < grid.length; i++) {
-          const g = grid[i];
-          if (p < g.revealAt) {
-            if (Math.random() < 0.12) g.ch = chars[Math.floor(Math.random() * chars.length)];
-            const green = Math.floor(90 + Math.random() * 155); ctx.fillStyle = 'rgba(20,' + green + ',75,0.48)'; ctx.fillText(g.ch, g.x, g.y);
-          } else {
-            const t = Math.min(1, (p - g.revealAt) / 0.16);
-            ctx.fillStyle = 'rgb(' + Math.round(25 + (g.cr - 25) * t) + ',' + Math.round(255 + (g.cg - 255) * t) + ',' + Math.round(125 + (g.cb - 125) * t) + ')';
-            if (t < 1 && Math.random() < 0.15) g.ch = chars[Math.floor(Math.random() * chars.length)];
-            ctx.fillText(g.ch, g.x, g.y);
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+
+    // Screen transitions
+    const s1 = document.getElementById('s1');
+    const s2 = document.getElementById('s2');
+    const s3 = document.getElementById('s3');
+    const envelope = document.getElementById('envelope');
+    const openEnvBtn = document.getElementById('openEnvBtn');
+    const openGiftBtn = document.getElementById('openGiftBtn');
+
+    setTimeout(() => {
+      s1.classList.remove('active');
+      s2.classList.add('active');
+    }, 2400);
+
+    openEnvBtn.addEventListener('click', () => {
+      envelope.classList.add('open');
+      setTimeout(() => {
+        s2.classList.remove('active');
+        s3.classList.add('active');
+      }, 950);
+    });
+
+    openGiftBtn.addEventListener('click', () => {
+      s3.classList.remove('active');
+      startUniverse();
+    });
+
+    // Universe Galaxy + Image Particle Morph
+    const gCanvas = document.getElementById('galaxyCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    const galaxyUI = document.getElementById('galaxyUI');
+    const tapGalaxyBtn = document.getElementById('tapGalaxyBtn');
+    const portraitUI = document.getElementById('portraitUI');
+
+    let gw, gh;
+    let mode = 'galaxy';
+    let particles = [];
+    let angleOffset = 0;
+    let spinSpeed = 0.004;
+    let targetTargets = [];
+    let isDragging = false;
+    let dragX = 0;
+    let dragStrength = 0;
+
+    function startUniverse() {
+      gCanvas.style.display = 'block';
+      gw = gCanvas.width = window.innerWidth;
+      gh = gCanvas.height = window.innerHeight;
+      galaxyUI.classList.remove('hidden');
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = '1000042762.jpg';
+      img.onload = () => {
+        sampleImagePoints(img);
+        initGalaxyParticles();
+        animateGalaxy();
+      };
+      img.onerror = () => {
+        initGalaxyParticles(true);
+        animateGalaxy();
+      };
+    }
+
+    function sampleImagePoints(img) {
+      const off = document.createElement('canvas');
+      const oCtx = off.getContext('2d');
+      const maxDim = Math.min(gw * 0.85, gh * 0.62, 340);
+      const scale = maxDim / Math.max(img.width, img.height);
+      const iw = Math.floor(img.width * scale);
+      const ih = Math.floor(img.height * scale);
+      off.width = iw;
+      off.height = ih;
+      oCtx.drawImage(img, 0, 0, iw, ih);
+
+      const data = oCtx.getImageData(0, 0, iw, ih).data;
+      const offsetX = (gw - iw) / 2;
+      const offsetY = (gh - ih) / 2 - 28;
+      const step = 3;
+      targetTargets = [];
+
+      for (let y = 0; y < ih; y += step) {
+        for (let x = 0; x < iw; x += step) {
+          const idx = (y * iw + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+          const brightness = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+          if (a > 128 && brightness > 0.12) {
+            targetTargets.push({
+              x: offsetX + x,
+              y: offsetY + y,
+              b: brightness,
+              color: brightness > 0.68
+                ? `rgba(220, 255, 235, ${Math.min(1, brightness + 0.15)})`
+                : `rgba(0, 255, 136, ${Math.max(0.28, brightness)})`
+            });
           }
         }
-        if (p < 1) animId = requestAnimationFrame(frame);
       }
-      animId = requestAnimationFrame(frame);
+    }
+
+    function initGalaxyParticles(fallback = false) {
+      const count = fallback ? 1800 : Math.min(targetTargets.length, 4200);
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        const arm = i % 4;
+        const dist = Math.pow(Math.random(), 0.75) * Math.min(gw, gh) * 0.42;
+        const baseAngle = (arm * Math.PI) / 2 + dist * 0.025 + (Math.random() - 0.5) * 0.55;
+        const target = !fallback
+          ? targetTargets[Math.floor((i / count) * targetTargets.length)]
+          : { x: gw / 2, y: gh / 2, color: '#00ff88', b: 0.8 };
+
+        particles.push({
+          dist,
+          angle: baseAngle,
+          x: gw / 2 + Math.cos(baseAngle) * dist,
+          y: gh / 2 + Math.sin(baseAngle) * dist * 0.42,
+          vx: 0, vy: 0,
+          tx: target.x,
+          ty: target.y,
+          color: target.color,
+          size: Math.random() * 1.6 + 0.7,
+          explodeAngle: Math.random() * Math.PI * 2,
+          explodeSpeed: Math.random() * 10 + 4
+        });
+      }
+    }
+
+    tapGalaxyBtn.addEventListener('click', () => {
+      if (mode !== 'galaxy') return;
+      galaxyUI.classList.add('hidden');
+      spinSpeed = 0.09;
+      setTimeout(() => {
+        mode = 'explode';
+        setTimeout(() => {
+          mode = 'morph';
+          portraitUI.classList.add('show');
+        }, 1200);
+      }, 900);
+    });
+
+    function onPointerDown(e) {
+      if (mode !== 'morph') return;
+      isDragging = true;
+      dragX = e.touches ? e.touches[0].clientX : e.clientX;
+    }
+    function onPointerMove(e) {
+      if (!isDragging || mode !== 'morph') return;
+      const x = e.touches ? e.touches[0].clientX : e.clientX;
+      dragStrength = Math.min(1, Math.abs(x - dragX) / 140);
+    }
+    function onPointerUp() {
+      isDragging = false;
+      dragStrength = 0;
+    }
+    gCanvas.addEventListener('mousedown', onPointerDown);
+    gCanvas.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    gCanvas.addEventListener('touchstart', onPointerDown, { passive: true });
+    gCanvas.addEventListener('touchmove', onPointerMove, { passive: true });
+    window.addEventListener('touchend', onPointerUp);
+
+    function animateGalaxy() {
+      gCtx.fillStyle = mode === 'morph' ? 'rgba(2, 8, 4, 0.35)' : 'rgba(2, 8, 4, 0.25)';
+      gCtx.fillRect(0, 0, gw, gh);
+
+      angleOffset += spinSpeed;
+
+      for (const p of particles) {
+        if (mode === 'galaxy') {
+          const a = p.angle + angleOffset;
+          const x = gw / 2 + Math.cos(a) * p.dist;
+          const y = gh / 2 + Math.sin(a) * p.dist * 0.38;
+          p.x = x; p.y = y;
+          gCtx.fillStyle = p.dist < 40 ? '#e6fff0' : '#00ff88';
+        } else if (mode === 'explode') {
+          p.x += Math.cos(p.explodeAngle) * p.explodeSpeed;
+          p.y += Math.sin(p.explodeAngle) * p.explodeSpeed;
+          p.explodeSpeed *= 0.96;
+          gCtx.fillStyle = '#a8ffd1';
+        } else if (mode === 'morph') {
+          if (dragStrength > 0.05) {
+            const scatterX = p.tx + Math.cos(p.explodeAngle + angleOffset) * (dragStrength * 180);
+            const scatterY = p.ty + Math.sin(p.explodeAngle + angleOffset) * (dragStrength * 180);
+            p.x += (scatterX - p.x) * 0.12;
+            p.y += (scatterY - p.y) * 0.12;
+          } else {
+            p.x += (p.tx - p.x) * 0.085;
+            p.y += (p.ty - p.y) * 0.085;
+          }
+          gCtx.fillStyle = p.color;
+        }
+        gCtx.fillRect(p.x, p.y, p.size, p.size);
+      }
+
+      requestAnimationFrame(animateGalaxy);
     }
   </script>
 </body>
