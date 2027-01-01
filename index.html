@@ -158,14 +158,14 @@
 
     /* Final Portrait Caption */
     .portrait-ui {
-      position: fixed; bottom: 32px; left: 0; width: 100%;
+      position: fixed; bottom: 26px; left: 0; width: 100%;
       text-align: center; z-index: 16; pointer-events: none;
-      opacity: 0; transition: opacity 1.2s ease;
+      opacity: 0; transition: opacity 1.5s ease;
     }
     .portrait-ui.show { opacity: 1; }
     .portrait-name {
       font-family: 'Brush Script MT', 'Segoe Script', cursive;
-      font-size: 2.6rem; color: #e6fff0;
+      font-size: 2.5rem; color: #e6fff0;
       text-shadow: 0 0 20px rgba(0, 255, 136, 0.9);
       line-height: 1.1;
     }
@@ -173,7 +173,7 @@
       font-size: 0.9rem; color: #00ff88; margin-top: 2px;
     }
     .portrait-tip {
-      font-size: 0.72rem; color: #a8ffd1; opacity: 0.75; margin-top: 6px;
+      font-size: 0.72rem; color: #a8ffd1; opacity: 0.75; margin-top: 5px;
     }
   </style>
 </head>
@@ -220,8 +220,8 @@
   </div>
   <div class="portrait-ui" id="portraitUI">
     <div class="portrait-name">Manu</div>
-    <div class="portrait-sub">Happy New Year, my love</div>
-    <div class="portrait-tip">swipe sideways to turn back into stars</div>
+    <div class="portrait-sub">I love you, Manu — Happy New Year 2027</div>
+    <div class="portrait-tip">swipe sideways to turn back into atoms</div>
   </div>
 
   <script>
@@ -282,7 +282,7 @@
       startUniverse();
     });
 
-    // Universe Galaxy + Image Particle Morph
+    // Universe Galaxy + Smooth 8-Second Natural Typographic Atom Morph
     const gCanvas = document.getElementById('galaxyCanvas');
     const gCtx = gCanvas.getContext('2d');
     const galaxyUI = document.getElementById('galaxyUI');
@@ -290,7 +290,8 @@
     const portraitUI = document.getElementById('portraitUI');
 
     let gw, gh;
-    let mode = 'galaxy';
+    let mode = 'galaxy'; // 'galaxy' -> 'explode' -> 'morph'
+    let morphStartTime = 0;
     let particles = [];
     let angleOffset = 0;
     let spinSpeed = 0.004;
@@ -298,6 +299,9 @@
     let isDragging = false;
     let dragX = 0;
     let dragStrength = 0;
+
+    // Tiny romantic text tokens that form the natural photo
+    const textTokens = ['I', 'love', 'you', 'Manu', '♥', 'I', 'love', 'you', 'Manu', '·'];
 
     function startUniverse() {
       gCanvas.style.display = 'block';
@@ -309,7 +313,7 @@
       img.crossOrigin = 'anonymous';
       img.src = '1000042762.jpg';
       img.onload = () => {
-        sampleImagePoints(img);
+        sampleNaturalImage(img);
         initGalaxyParticles();
         animateGalaxy();
       };
@@ -319,11 +323,12 @@
       };
     }
 
-    function sampleImagePoints(img) {
+    function sampleNaturalImage(img) {
       const off = document.createElement('canvas');
       const oCtx = off.getContext('2d');
-      const maxDim = Math.min(gw * 0.85, gh * 0.62, 340);
-      const scale = maxDim / Math.max(img.width, img.height);
+      const maxW = Math.min(gw * 0.9, 360);
+      const maxH = Math.min(gh * 0.68, 440);
+      const scale = Math.min(maxW / img.width, maxH / img.height);
       const iw = Math.floor(img.width * scale);
       const ih = Math.floor(img.height * scale);
       off.width = iw;
@@ -332,23 +337,34 @@
 
       const data = oCtx.getImageData(0, 0, iw, ih).data;
       const offsetX = (gw - iw) / 2;
-      const offsetY = (gh - ih) / 2 - 28;
-      const step = 3;
+      const offsetY = (gh - ih) / 2 - 26;
+      // Tighter step for crisp natural photo detail
+      const stepX = 4;
+      const stepY = 5;
       targetTargets = [];
 
-      for (let y = 0; y < ih; y += step) {
-        for (let x = 0; x < iw; x += step) {
+      let tokenIndex = 0;
+      for (let y = 0; y < ih; y += stepY) {
+        for (let x = 0; x < iw; x += stepX) {
           const idx = (y * iw + x) * 4;
           const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
           const brightness = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-          if (a > 128 && brightness > 0.12) {
+          if (a > 128 && brightness > 0.08) {
+            // Natural portrait colors with soft cosmic green warmth
+            const nr = Math.min(255, Math.floor(r * 0.95 + 10));
+            const ng = Math.min(255, Math.floor(g * 1.05 + 12));
+            const nb = Math.min(255, Math.floor(b * 0.95 + 8));
+            const token = textTokens[tokenIndex % textTokens.length];
+            tokenIndex++;
+
             targetTargets.push({
               x: offsetX + x,
               y: offsetY + y,
               b: brightness,
-              color: brightness > 0.68
-                ? `rgba(220, 255, 235, ${Math.min(1, brightness + 0.15)})`
-                : `rgba(0, 255, 136, ${Math.max(0.28, brightness)})`
+              color: `rgba(${nr}, ${ng}, ${nb}, ${Math.min(1, 0.45 + brightness * 0.6)})`,
+              glowColor: brightness > 0.65 ? '#d8ffe8' : '#00ff88',
+              token: token,
+              isDot: (x + y) % 3 === 0
             });
           }
         }
@@ -356,28 +372,32 @@
     }
 
     function initGalaxyParticles(fallback = false) {
-      const count = fallback ? 1800 : Math.min(targetTargets.length, 4200);
+      const count = fallback ? 1800 : Math.min(targetTargets.length, 5200);
       particles = [];
       for (let i = 0; i < count; i++) {
         const arm = i % 4;
-        const dist = Math.pow(Math.random(), 0.75) * Math.min(gw, gh) * 0.42;
+        const dist = Math.pow(Math.random(), 0.75) * Math.min(gw, gh) * 0.44;
         const baseAngle = (arm * Math.PI) / 2 + dist * 0.025 + (Math.random() - 0.5) * 0.55;
         const target = !fallback
           ? targetTargets[Math.floor((i / count) * targetTargets.length)]
-          : { x: gw / 2, y: gh / 2, color: '#00ff88', b: 0.8 };
+          : { x: gw / 2, y: gh / 2, color: '#00ff88', glowColor: '#00ff88', b: 0.8, token: 'I love you', isDot: false };
 
         particles.push({
           dist,
           angle: baseAngle,
           x: gw / 2 + Math.cos(baseAngle) * dist,
-          y: gh / 2 + Math.sin(baseAngle) * dist * 0.42,
-          vx: 0, vy: 0,
+          y: gh / 2 + Math.sin(baseAngle) * dist * 0.4,
           tx: target.x,
           ty: target.y,
           color: target.color,
-          size: Math.random() * 1.6 + 0.7,
+          glowColor: target.glowColor,
+          token: target.token,
+          isDot: target.isDot,
+          size: Math.random() * 1.4 + 0.8,
           explodeAngle: Math.random() * Math.PI * 2,
-          explodeSpeed: Math.random() * 10 + 4
+          explodeSpeed: Math.random() * 8 + 3,
+          delay: Math.random() * 2200, // Staggered arrival over ~8 seconds
+          ease: 0.018 + Math.random() * 0.025
         });
       }
     }
@@ -385,14 +405,18 @@
     tapGalaxyBtn.addEventListener('click', () => {
       if (mode !== 'galaxy') return;
       galaxyUI.classList.add('hidden');
-      spinSpeed = 0.09;
+      spinSpeed = 0.075;
+      // Smooth 8-second journey: 1.5s spin -> 1.3s cosmic burst -> ~5.2s gentle atom assembly
       setTimeout(() => {
         mode = 'explode';
         setTimeout(() => {
           mode = 'morph';
-          portraitUI.classList.add('show');
-        }, 1200);
-      }, 900);
+          morphStartTime = performance.now();
+          setTimeout(() => {
+            portraitUI.classList.add('show');
+          }, 4200);
+        }, 1300);
+      }, 1500);
     });
 
     function onPointerDown(e) {
@@ -417,36 +441,59 @@
     window.addEventListener('touchend', onPointerUp);
 
     function animateGalaxy() {
-      gCtx.fillStyle = mode === 'morph' ? 'rgba(2, 8, 4, 0.35)' : 'rgba(2, 8, 4, 0.25)';
+      gCtx.fillStyle = mode === 'morph' ? 'rgba(2, 8, 4, 0.28)' : 'rgba(2, 8, 4, 0.22)';
       gCtx.fillRect(0, 0, gw, gh);
 
       angleOffset += spinSpeed;
+      const now = performance.now();
 
-      for (const p of particles) {
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         if (mode === 'galaxy') {
           const a = p.angle + angleOffset;
-          const x = gw / 2 + Math.cos(a) * p.dist;
-          const y = gh / 2 + Math.sin(a) * p.dist * 0.38;
-          p.x = x; p.y = y;
-          gCtx.fillStyle = p.dist < 40 ? '#e6fff0' : '#00ff88';
+          p.x = gw / 2 + Math.cos(a) * p.dist;
+          p.y = gh / 2 + Math.sin(a) * p.dist * 0.38;
+          gCtx.fillStyle = p.dist < 42 ? '#e6fff0' : '#00ff88';
+          gCtx.beginPath();
+          gCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          gCtx.fill();
         } else if (mode === 'explode') {
           p.x += Math.cos(p.explodeAngle) * p.explodeSpeed;
           p.y += Math.sin(p.explodeAngle) * p.explodeSpeed;
-          p.explodeSpeed *= 0.96;
-          gCtx.fillStyle = '#a8ffd1';
+          p.explodeSpeed *= 0.965;
+          gCtx.fillStyle = p.glowColor;
+          gCtx.beginPath();
+          gCtx.arc(p.x, p.y, p.size * 1.1, 0, Math.PI * 2);
+          gCtx.fill();
         } else if (mode === 'morph') {
+          const elapsed = now - morphStartTime;
           if (dragStrength > 0.05) {
             const scatterX = p.tx + Math.cos(p.explodeAngle + angleOffset) * (dragStrength * 180);
             const scatterY = p.ty + Math.sin(p.explodeAngle + angleOffset) * (dragStrength * 180);
-            p.x += (scatterX - p.x) * 0.12;
-            p.y += (scatterY - p.y) * 0.12;
+            p.x += (scatterX - p.x) * 0.09;
+            p.y += (scatterY - p.y) * 0.09;
+          } else if (elapsed > p.delay) {
+            p.x += (p.tx - p.x) * p.ease;
+            p.y += (p.ty - p.y) * p.ease;
           } else {
-            p.x += (p.tx - p.x) * 0.085;
-            p.y += (p.ty - p.y) * 0.085;
+            // Drift gently as atoms while waiting to settle
+            p.x += Math.cos(p.explodeAngle + angleOffset) * 0.4;
+            p.y += Math.sin(p.explodeAngle + angleOffset) * 0.4;
           }
+
           gCtx.fillStyle = p.color;
+          if (p.isDot || elapsed < p.delay) {
+            gCtx.beginPath();
+            gCtx.arc(p.x, p.y, p.size * 0.95, 0, Math.PI * 2);
+            gCtx.fill();
+          } else {
+            gCtx.font = 'bold 5.5px monospace';
+            gCtx.fillText(p.token, p.x, p.y);
+          }
         }
-        gCtx.fillRect(p.x, p.y, p.size, p.size);
       }
 
       requestAnimationFrame(animateGalaxy);
