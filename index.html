@@ -5,385 +5,634 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Manu — For You</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body, html {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #060913;
-      color: #f5f5f5;
+    :root {
+      --bg-deep: #060913;
+      --gold-light: #ffe8b8;
+      --gold-warm: #ffd996;
+      --ivory: #fffaf0;
+      --glass-bg: rgba(10, 14, 28, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      background-image: radial-gradient(circle at 50% 45%, #0d1428 0%, #060913 70%, #03050a 100%);
+      color: var(--ivory);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    canvas#bgCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
     .screen {
-      position: fixed; inset: 0; z-index: 10;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.8s ease, transform 0.8s ease;
-      transform: scale(0.97);
-    }
-    .screen.active { opacity: 1; pointer-events: auto; transform: scale(1); }
-
-    .intro-text {
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 2.5rem; color: #fff7e6;
-      text-shadow: 0 0 24px rgba(255, 224, 160, 0.55);
-    }
-    .intro-sub {
-      margin-top: 10px; font-size: 0.82rem;
-      color: rgba(255, 240, 210, 0.6); letter-spacing: 2px; text-transform: uppercase;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 1s;
     }
 
-    /* Envelope */
-    .env-wrapper { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 24px; }
-    .envelope {
-      position: relative; width: 290px; height: 190px;
-      background: linear-gradient(145deg, #1b1b22, #0d0d14);
-      border: 1px solid rgba(255, 232, 185, 0.22);
-      border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 220, 150, 0.08);
-      overflow: hidden; transition: transform 0.4s ease;
-    }
-    .envelope:hover { transform: scale(1.03); }
-    .flap {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: linear-gradient(180deg, #25252e, #12121a);
-      clip-path: polygon(0 0, 100% 0, 50% 56%);
-      border-bottom: 1px solid rgba(255, 232, 185, 0.18);
-      transform-origin: top center;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); z-index: 3;
-    }
-    .envelope.open .flap { transform: rotateX(180deg); }
-    .seal {
-      position: absolute; top: 53%; left: 50%; transform: translate(-50%, -50%);
-      width: 48px; height: 48px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff6df, #c9a96e);
-      color: #100e0a; font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 1.7rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 22px rgba(255, 225, 160, 0.6);
-      z-index: 4; transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-    .envelope.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-    .env-name {
-      position: absolute; bottom: 20px; width: 100%;
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 1.85rem; color: #fff6e5; z-index: 2;
-    }
-    .env-hint { font-size: 0.9rem; color: rgba(255, 240, 210, 0.72); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
-
-    /* Letter */
-    .letter-card {
-      max-width: 390px; width: 100%;
-      background: rgba(14, 16, 26, 0.92);
-      border: 1px solid rgba(255, 232, 185, 0.16);
-      border-radius: 18px; padding: 28px 24px; text-align: left;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(10px);
-    }
-    .letter-card h2 {
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 2rem; color: #fff6e5; margin-bottom: 14px; font-weight: 400;
-    }
-    .letter-card p { font-size: 0.92rem; line-height: 1.7; color: rgba(255, 248, 235, 0.88); margin-bottom: 12px; }
-    .signature {
-      text-align: right; font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
-      font-size: 1.6rem; color: #fff6e5; margin-top: 12px;
-    }
-    .btn {
-      display: block; width: 100%; margin-top: 20px;
-      padding: 13px 22px; border: none; border-radius: 999px;
-      background: #fff6e5; color: #0b0d14;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      box-shadow: 0 0 24px rgba(255, 230, 180, 0.35);
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
     }
 
-    /* Galaxy Canvas */
-    #galaxyCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 12; touch-action: none;
-    }
-    .galaxy-ui {
-      position: fixed; bottom: 54px; left: 0; width: 100%;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      z-index: 15; pointer-events: none; transition: opacity 0.6s ease;
-    }
-    .galaxy-ui.hidden { opacity: 0; }
-    .tap-btn {
-      pointer-events: auto; padding: 13px 34px; border-radius: 999px;
-      border: none; background: rgba(255, 255, 255, 0.92); color: #161822;
-      font-size: 1rem; font-weight: 600; cursor: pointer;
-      box-shadow: 0 0 32px rgba(255, 238, 200, 0.5);
-    }
-
-    /* Portrait Name */
-    .portrait-ui {
-      position: fixed; bottom: 30px; left: 0; width: 100%;
-      text-align: center; z-index: 16; pointer-events: none;
-      opacity: 0; transition: opacity 1.6s ease;
-    }
-    .portrait-ui.show { opacity: 1; }
-    .portrait-name {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-style: italic; font-weight: 700;
-      font-size: 2.9rem; color: #fffaf0;
-      text-shadow: 0 0 24px rgba(255, 224, 165, 0.72);
+    .intro-title {
+      font-family: 'Brush Script MT', 'Segoe Script', 'Apple Chancery', Georgia, serif;
+      font-size: clamp(3.6rem, 12vw, 5.5rem);
+      font-weight: 400;
+      color: var(--ivory);
+      text-shadow: 0 0 18px rgba(255, 232, 184, 0.65), 0 0 42px rgba(255, 217, 150, 0.35);
       letter-spacing: 1px;
+      animation: floatSoft 4s ease-in-out infinite;
+    }
+
+    .intro-subtitle {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255, 232, 184, 0.68);
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .env-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      cursor: pointer;
+      perspective: 1200px;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(320px, 84vw);
+      height: min(210px, 55vw);
+      background: linear-gradient(155deg, #161d33 0%, #0d1222 100%);
+      border: 1px solid rgba(255, 217, 150, 0.32);
+      border-radius: 12px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.78), 0 0 45px rgba(255, 217, 150, 0.08), inset 0 1px 0 rgba(255, 250, 240, 0.14);
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+    }
+
+    .env-container:hover .envelope {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .env-letter-peek {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 8%;
+      height: 75%;
+      background: linear-gradient(180deg, #fffaf0 0%, #f5e6cc 100%);
+      border-radius: 6px;
+      z-index: 1;
+      opacity: 0.9;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    .envelope.open .env-letter-peek { transform: translateY(-48px); }
+
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .env-pocket::before, .env-pocket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .env-pocket::before {
+      background: linear-gradient(135deg, rgba(22, 30, 52, 0.96) 0%, rgba(12, 17, 32, 0.98) 100%);
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+    }
+
+    .env-pocket::after {
+      background: linear-gradient(225deg, rgba(20, 27, 48, 0.96) 0%, rgba(11, 16, 30, 0.98) 100%);
+      clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+    }
+
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(0deg, #101628 0%, #19223b 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-top: 1px solid rgba(255, 217, 150, 0.12);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px 12px 0 0;
+      background: linear-gradient(180deg, #212c4b 0%, #141b30 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 58%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.95s cubic-bezier(0.32, 0.72, 0, 1), z-index 0.1s linear 0.35s;
+      z-index: 4;
+    }
+
+    .envelope.open .env-flap { transform: rotateX(180deg); z-index: 0; }
+
+    .wax-seal {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffe8b8 0%, #d4a657 45%, #8f6324 100%);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 22px rgba(255, 217, 150, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: transform 0.5s ease, opacity 0.45s ease;
+    }
+
+    .wax-seal span {
+      font-family: Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #2c1a05;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.35) rotate(18deg);
+      pointer-events: none;
+    }
+
+    .env-name {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
+      font-size: 2.05rem;
+      color: var(--gold-light);
+      text-shadow: 0 0 16px rgba(255, 217, 150, 0.4);
+      z-index: 4;
+    }
+
+    .env-hint {
+      font-size: 0.9rem;
+      letter-spacing: 1.6px;
+      color: rgba(255, 232, 184, 0.72);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 1; }
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 217, 150, 0.28);
+      border-radius: 22px;
+      padding: 36px 28px 30px;
+      text-align: left;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    .letter-heading {
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
+      font-size: 2.4rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .letter-p {
+      font-family: Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.68;
+      color: rgba(255, 250, 240, 0.92);
+      margin-bottom: 14px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .letter-signature {
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, serif;
+      font-size: 1.85rem;
+      color: var(--gold-warm);
+      text-align: right;
+      margin-top: 10px;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .reveal.show { opacity: 1; transform: translateY(0); }
+
+    .cta-pill {
+      width: 100%;
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 184, 0.65);
+      background: linear-gradient(135deg, #ffe8b8 0%, #f5c97a 100%);
+      color: #0b0f1d;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(255, 217, 150, 0.3);
+    }
+
+    .letter-cta-wrap { opacity: 0; transform: translateY(10px); transition: opacity 0.9s ease, transform 0.9s ease; }
+
+    #universeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 12;
+      display: none;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .galaxy-controls {
+      position: fixed;
+      bottom: max(34px, env(safe-area-inset-bottom, 24px));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .galaxy-controls.visible { opacity: 1; pointer-events: auto; }
+
+    .galaxy-hint {
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 232, 184, 0.65);
+    }
+
+    .galaxy-btn {
+      padding: 13px 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 184, 0.55);
+      background: rgba(14, 19, 36, 0.62);
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 28px rgba(255, 217, 150, 0.22);
+    }
+
+    .portrait-caption {
+      position: fixed;
+      bottom: max(30px, env(safe-area-inset-bottom, 22px));
+      left: 0;
+      width: 100%;
+      text-align: center;
+      z-index: 21;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.8s ease, transform 1.8s ease;
+    }
+
+    .portrait-caption.visible { opacity: 1; transform: translateY(0); }
+
+    .portrait-name {
+      font-family: Georgia, serif;
+      font-size: clamp(2.8rem, 10vw, 4.2rem);
+      font-style: italic;
+      font-weight: 700;
+      color: var(--ivory);
+      text-shadow: 0 0 20px rgba(255, 232, 184, 0.7), 0 0 44px rgba(255, 217, 150, 0.38);
+    }
+
+    .portrait-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255, 232, 184, 0.58);
     }
   </style>
 </head>
 <body>
-
   <canvas id="bgCanvas"></canvas>
 
-  <div id="s1" class="screen active">
-    <div class="intro-text">Manu</div>
-    <div class="intro-sub">this one is for you</div>
-  </div>
+  <section id="screen1" class="screen active">
+    <h1 class="intro-title">Manu</h1>
+    <p class="intro-subtitle">this one is for you</p>
+  </section>
 
-  <div id="s2" class="screen">
-    <div class="env-wrapper" id="openEnvBtn">
+  <section id="screen2" class="screen">
+    <div class="env-container" id="envelopeTrigger" role="button" aria-label="Open envelope">
       <div class="envelope" id="envelope">
-        <div class="flap"></div>
-        <div class="seal">M</div>
+        <div class="env-letter-peek"></div>
+        <div class="env-pocket"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="wax-seal"><span>M</span></div>
         <div class="env-name">Manu</div>
       </div>
       <div class="env-hint">open it, beautiful</div>
     </div>
-  </div>
+  </section>
 
-  <div id="s3" class="screen">
+  <section id="screen3" class="screen">
     <div class="letter-card">
-      <h2>Dear Manu,</h2>
-      <p>Happy New Year, Manu! 2026 ki sabse achi cheez tu hi thi — mera har mood, meri har subah, aur mera sukoon.</p>
-      <p>Thank you har late-night call, har cute smile, aur mujhe hamesha samajhne ke liye.</p>
-      <p>2027 mein mujhe bas tera haath apne haath mein chahiye. Always yours.</p>
-      <div class="signature">— Always yours</div>
-      <button class="btn" id="openGiftBtn">Mujhe tap karo ✨</button>
+      <h2 class="letter-heading reveal" id="l0">Dear Manu,</h2>
+      <p class="letter-p reveal" id="l1">Happy New Year, Manu! 2026 ki sabse achi cheez tu hi thi — mera har mood, meri har subah, aur mera sukoon.</p>
+      <p class="letter-p reveal" id="l2">Thank you har late-night call, har cute smile, aur mujhe hamesha samajhne ke liye.</p>
+      <p class="letter-p reveal" id="l3">2027 mein mujhe bas tera haath apne haath mein chahiye. Always yours.</p>
+      <div class="letter-signature reveal" id="l4">— Always yours</div>
+      <div class="letter-cta-wrap reveal" id="l5">
+        <button class="cta-pill" id="toGalaxyBtn">Mujhe tap karo ✨</button>
+      </div>
     </div>
+  </section>
+
+  <canvas id="universeCanvas"></canvas>
+
+  <div class="galaxy-controls" id="galaxyControls">
+    <div class="galaxy-hint">Swipe to spin the galaxy</div>
+    <button class="galaxy-btn" id="morphBtn">Mujhe tap karo ✨</button>
   </div>
 
-  <canvas id="galaxyCanvas" style="display:none;"></canvas>
-  <div class="galaxy-ui hidden" id="galaxyUI">
-    <button class="tap-btn" id="tapGalaxyBtn">Mujhe tap karo ✨</button>
-  </div>
-  <div class="portrait-ui" id="portraitUI">
+  <div class="portrait-caption" id="portraitCaption">
     <div class="portrait-name">Manu</div>
+    <div class="portrait-sub">Swipe softly to scatter stardust</div>
   </div>
 
   <script>
-    const bgCanvas = document.getElementById('bgCanvas');
-    const bgCtx = bgCanvas.getContext('2d');
-    let bgW, bgH, bgStars = [];
-    function resizeBg() {
-      bgW = bgCanvas.width = window.innerWidth;
-      bgH = bgCanvas.height = window.innerHeight;
-      bgStars = Array.from({ length: 120 }, () => ({
-        x: Math.random() * bgW, y: Math.random() * bgH,
-        r: Math.random() * 1.1 + 0.25, o: Math.random() * 0.5 + 0.15
-      }));
-    }
-    resizeBg();
-    window.addEventListener('resize', resizeBg);
-    function drawBg() {
-      bgCtx.fillStyle = '#060913';
-      bgCtx.fillRect(0, 0, bgW, bgH);
-      for (const s of bgStars) {
-        bgCtx.fillStyle = `rgba(255, 248, 232, ${s.o})`;
-        bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+    (() => {
+      const bgCanvas = document.getElementById('bgCanvas');
+      const bgCtx = bgCanvas.getContext('2d', { alpha: true });
+      let bgW = 0, bgH = 0, bgDpr = 1, bgStars = [], bgTime = 0;
+
+      function initBgStars() {
+        bgDpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgW = window.innerWidth; bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * bgDpr);
+        bgCanvas.height = Math.floor(bgH * bgDpr);
+        bgCanvas.style.width = bgW + 'px'; bgCanvas.style.height = bgH + 'px';
+        bgCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+        const count = Math.min(180, Math.floor((bgW * bgH) / 6800));
+        bgStars = Array.from({ length: count }, () => ({
+          x: Math.random() * bgW, y: Math.random() * bgH,
+          r: Math.random() * 1.35 + 0.25, baseAlpha: Math.random() * 0.55 + 0.15,
+          speed: Math.random() * 0.018 + 0.005, phase: Math.random() * Math.PI * 2,
+          warm: Math.random() > 0.45
+        }));
       }
-      requestAnimationFrame(drawBg);
-    }
-    drawBg();
 
-    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
-    setTimeout(() => { s1.classList.remove('active'); s2.classList.add('active'); }, 1900);
-    document.getElementById('openEnvBtn').addEventListener('click', () => {
-      document.getElementById('envelope').classList.add('open');
-      setTimeout(() => { s2.classList.remove('active'); s3.classList.add('active'); }, 900);
-    });
-    document.getElementById('openGiftBtn').addEventListener('click', () => {
-      s3.classList.remove('active'); startUniverse();
-    });
-
-    const loveWords = [
-      'I love you', 'Te amo', 'Je t’aime', 'Ti amo', 'Ich liebe dich',
-      '愛してる', '사랑해', 'Eu te amo', 'Я тебя люблю', 'أحبك',
-      'Seni seviyorum', 'Ik hou van jou', 'Σ’αγαπώ', 'मैं तुमसे प्यार करता हूँ'
-    ];
-
-    const gCanvas = document.getElementById('galaxyCanvas');
-    const gCtx = gCanvas.getContext('2d');
-    const galaxyUI = document.getElementById('galaxyUI');
-    const portraitUI = document.getElementById('portraitUI');
-
-    let gw, gh, mode = 'galaxy', angleOffset = 0, spinSpeed = 0.0045;
-    let galaxyStreaks = [], scanRows = [], revealProgress = 0;
-
-    function startUniverse() {
-      gCanvas.style.display = 'block';
-      gw = gCanvas.width = window.innerWidth;
-      gh = gCanvas.height = window.innerHeight;
-      galaxyUI.classList.remove('hidden');
-
-      buildTextGalaxy();
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = '1000042762.jpg';
-      img.onload = () => { buildFineGoldenPortrait(img); animate(); };
-      img.onerror = () => animate();
-    }
-
-    function buildTextGalaxy() {
-      galaxyStreaks = [];
-      const count = 1100;
-      const maxR = Math.min(gw * 0.44, gh * 0.34, 240);
-      for (let i = 0; i < count; i++) {
-        const arm = i % 3;
-        const t = Math.pow(Math.random(), 0.78);
-        const r = 10 + t * maxR;
-        const theta = (arm * Math.PI * 2) / 3 + t * 5.2 + (Math.random() - 0.5) * 0.5;
-        const isWarm = Math.random() > 0.3;
-        galaxyStreaks.push({
-          r, theta,
-          len: 7 + Math.random() * 20,
-          text: loveWords[i % loveWords.length],
-          alpha: 0.38 + (1 - t * 0.55) * 0.6,
-          color: isWarm ? '255, 238, 200' : '228, 236, 255',
-          isText: Math.random() > 0.44
-        });
-      }
-    }
-
-    // Ultra-fine golden-white horizontal portrait with soft natural vignette
-    function buildFineGoldenPortrait(img) {
-      const targetH = Math.min(gh * 0.72, 540);
-      const scale = targetH / img.height;
-      const iw = Math.min(Math.floor(img.width * scale), Math.floor(gw * 0.94));
-      const ih = Math.floor(img.height * (iw / img.width));
-      const ox = Math.floor((gw - iw) / 2);
-      const oy = Math.floor((gh - ih) / 2) - 24;
-
-      const off = document.createElement('canvas');
-      off.width = gw; off.height = gh;
-      const oCtx = off.getContext('2d');
-      oCtx.drawImage(img, ox, oy, iw, ih);
-      const data = oCtx.getImageData(0, 0, gw, gh).data;
-
-      scanRows = [];
-      const rowStep = 2; // Much finer rows — removes zebra-stripe look
-      const colStep = 2;
-
-      for (let y = oy; y < oy + ih; y += rowStep) {
-        const segs = [];
-        for (let x = ox; x < ox + iw; x += colStep) {
-          const idx = (y * gw + x) * 4;
-          const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
-          if (a < 80) continue;
-
-          // Smooth golden-white luminance curve
-          let lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-          lum = Math.max(0, Math.min(1, Math.pow(lum, 0.92) * 1.18 - 0.08));
-
-          // Softer oval vignette so face blends seamlessly into deep space
-          const nx = (x - (ox + iw / 2)) / (iw * 0.55);
-          const ny = (y - (oy + ih * 0.47)) / (ih * 0.55);
-          const d = Math.sqrt(nx * nx + ny * ny);
-          const mask = Math.max(0, 1 - Math.pow(Math.max(0, d - 0.28) / 0.72, 1.8));
-          const intensity = lum * mask;
-
-          if (intensity > 0.05) {
-            segs.push({ x, intensity });
-          }
+      function renderBgStars() {
+        bgTime += 1;
+        bgCtx.clearRect(0, 0, bgW, bgH);
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const alpha = s.baseAlpha * (0.55 + 0.45 * Math.sin(bgTime * s.speed + s.phase));
+          bgCtx.fillStyle = s.warm ? `rgba(255,232,184,${alpha.toFixed(3)})` : `rgba(255,250,240,${alpha.toFixed(3)})`;
+          bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
         }
-        if (segs.length) {
-          scanRows.push({
-            y,
-            segs,
-            offset: (Math.random() - 0.5) * gw * 1.25,
-            delay: Math.random() * 0.4
+        requestAnimationFrame(renderBgStars);
+      }
+      initBgStars(); renderBgStars(); window.addEventListener('resize', initBgStars);
+
+      const s1 = document.getElementById('screen1'), s2 = document.getElementById('screen2'), s3 = document.getElementById('screen3');
+      const envelopeTrigger = document.getElementById('envelopeTrigger'), envelope = document.getElementById('envelope'), toGalaxyBtn = document.getElementById('toGalaxyBtn');
+
+      setTimeout(() => { s1.classList.remove('active'); s2.classList.add('active'); }, 2200);
+      let envelopeOpened = false;
+      envelopeTrigger.addEventListener('click', () => {
+        if (envelopeOpened) return; envelopeOpened = true; envelope.classList.add('open');
+        setTimeout(() => {
+          s2.classList.remove('active'); s3.classList.add('active');
+          ['l0','l1','l2','l3','l4','l5'].forEach((id, idx) => {
+            setTimeout(() => { const el = document.getElementById(id); if (el) el.classList.add('show'); }, 220 + idx * 520);
+          });
+        }, 1050);
+      });
+      toGalaxyBtn.addEventListener('click', () => { s3.classList.remove('active'); setTimeout(startUniverse, 450); });
+
+      const uCanvas = document.getElementById('universeCanvas'), ctx = uCanvas.getContext('2d', { alpha: true });
+      const galaxyControls = document.getElementById('galaxyControls'), morphBtn = document.getElementById('morphBtn'), portraitCaption = document.getElementById('portraitCaption');
+      const lovePhrases = ['I love you','मैं तुमसे प्यार करता हूँ',"Je t'aime",'Te amo','Ti amo','Ich liebe dich','愛してる','사랑해','Eu te amo','Я тебя люблю','أحبك','Seni seviyorum','Ik hou van jou',"Σ'αγαπώ",'Main tainu pyar karda'];
+
+      let uw = 0, uh = 0, uDpr = 1, animRunning = false, phase = 'galaxy', phaseStartTime = 0;
+      let rotAngle = 0, baseSpinSpeed = 0.0028, spinVelocity = 0, tiltY = 0.36;
+      let isDragging = false, lastPointerX = 0, lastPointerY = 0, pointerX = 0, pointerY = 0, pointerSpeedX = 0;
+      let galaxyParticles = [], dustStars = [], portraitParticles = [], portraitBounds = { cx: 0, cy: 0, radius: 180 }, portraitLoaded = false;
+
+      function resizeUniverse() {
+        uDpr = Math.min(window.devicePixelRatio || 1, 2);
+        uw = window.innerWidth; uh = window.innerHeight;
+        uCanvas.width = Math.floor(uw * uDpr); uCanvas.height = Math.floor(uh * uDpr);
+        uCanvas.style.width = uw + 'px'; uCanvas.style.height = uh + 'px';
+        ctx.setTransform(uDpr, 0, 0, uDpr, 0, 0);
+      }
+
+      function buildGalaxyData() {
+        galaxyParticles = []; dustStars = [];
+        const maxRadius = Math.min(uw, uh) * 0.46, arms = 4;
+        const wordCount = Math.min(260, Math.floor((uw * uh) / 3600) + 120);
+        for (let i = 0; i < wordCount; i++) {
+          const t = Math.pow(Math.random(), 0.72), r = 28 + t * (maxRadius - 28);
+          galaxyParticles.push({
+            r, angle: ((i % arms) * Math.PI * 2) / arms + r * 0.0155 + (Math.random() - 0.5) * (0.42 + t * 0.35),
+            zOffset: (Math.random() - 0.5) * 28 * (1 - t * 0.6), phrase: lovePhrases[i % lovePhrases.length],
+            size: 8.5 + (1 - t) * 4.5 + Math.random() * 1.8, alpha: 0.42 + Math.random() * 0.52, warmth: Math.random()
+          });
+        }
+        for (let i = 0; i < 950; i++) {
+          const t = Math.pow(Math.random(), 0.62), r = 8 + t * (maxRadius * 1.08);
+          dustStars.push({
+            r, angle: ((i % arms) * Math.PI * 2) / arms + r * 0.0155 + (Math.random() - 0.5) * (0.65 + t * 0.5),
+            zOffset: (Math.random() - 0.5) * 40 * (1 - t * 0.5), size: Math.random() * 1.8 + 0.5,
+            alpha: 0.2 + Math.random() * 0.72, gold: Math.random() > 0.3
           });
         }
       }
-    }
 
-    document.getElementById('tapGalaxyBtn').addEventListener('click', () => {
-      if (mode !== 'galaxy') return;
-      galaxyUI.classList.add('hidden');
-      mode = 'spin';
-      setTimeout(() => {
-        mode = 'reveal';
-        revealProgress = 0;
-        setTimeout(() => portraitUI.classList.add('show'), 2500);
-      }, 1500);
-    });
-
-    function animate() {
-      gCtx.fillStyle = mode === 'reveal' ? 'rgba(6, 9, 19, 0.34)' : 'rgba(6, 9, 19, 0.28)';
-      gCtx.fillRect(0, 0, gw, gh);
-
-      if (mode === 'galaxy' || mode === 'spin') {
-        if (mode === 'spin') spinSpeed = Math.min(0.095, spinSpeed + 0.0022);
-        angleOffset += spinSpeed;
-
-        const cx = gw / 2, cy = gh / 2 - 20;
-        const core = gCtx.createRadialGradient(cx, cy, 0, cx, cy, 100);
-        core.addColorStop(0, 'rgba(255, 250, 232, 0.96)');
-        core.addColorStop(0.3, 'rgba(255, 218, 150, 0.42)');
-        core.addColorStop(1, 'rgba(6, 9, 19, 0)');
-        gCtx.fillStyle = core;
-        gCtx.beginPath(); gCtx.arc(cx, cy, 100, 0, Math.PI * 2); gCtx.fill();
-
-        const tilt = mode === 'spin' ? Math.min(0.62, 0.34 + spinSpeed * 3) : 0.34;
-        gCtx.font = '6px -apple-system, BlinkMacSystemFont, sans-serif';
-        gCtx.textAlign = 'center';
-
-        for (const s of galaxyStreaks) {
-          const a = s.theta + angleOffset;
-          const x = cx + Math.cos(a) * s.r;
-          const y = cy + Math.sin(a) * s.r * tilt;
-          gCtx.fillStyle = `rgba(${s.color}, ${s.alpha})`;
-          if (s.isText) {
-            gCtx.fillText(s.text, x, y);
-          } else {
-            gCtx.fillRect(x - s.len / 2, y, s.len, 1.25);
+      function samplePortrait(img) {
+        portraitParticles = [];
+        const off = document.createElement('canvas'), offCtx = off.getContext('2d', { willReadFrequently: true });
+        const scale = Math.min(Math.min(uw * 0.84, 390) / img.width, Math.min(uh * 0.66, 480) / img.height);
+        const drawW = Math.floor(img.width * scale), drawH = Math.floor(img.height * scale);
+        const ox = (uw - drawW) / 2, oy = (uh - drawH) / 2 - 22;
+        portraitBounds = { cx: uw / 2, cy: oy + drawH * 0.48, radius: Math.max(drawW, drawH) * 0.52 };
+        off.width = drawW; off.height = drawH; offCtx.drawImage(img, 0, 0, drawW, drawH);
+        let imgData; try { imgData = offCtx.getImageData(0, 0, drawW, drawH).data; } catch (e) { buildFallbackPortrait(); return; }
+        const step = Math.max(2.6, Math.sqrt((drawW * drawH) / 12000)), maxR = Math.min(uw, uh) * 0.46;
+        let idx = 0;
+        for (let y = 0; y < drawH; y += step) {
+          for (let x = 0; x < drawW; x += step) {
+            const nx = (x - drawW / 2) / (drawW * 0.48), ny = (y - drawH * 0.48) / (drawH * 0.51), d2 = nx * nx + ny * ny;
+            if (d2 > 1.0) continue;
+            const vig = Math.pow(Math.max(0, 1 - d2), 0.85), pIdx = (Math.floor(y) * drawW + Math.floor(x)) * 4;
+            if (imgData[pIdx + 3] < 80) continue;
+            let lum = (0.299 * imgData[pIdx] + 0.587 * imgData[pIdx + 1] + 0.114 * imgData[pIdx + 2]) / 255;
+            lum = Math.max(0, Math.min(1, (lum - 0.14) * 1.28 + 0.12));
+            const cLum = Math.pow(lum, 0.92), fInt = cLum * vig;
+            if (fInt < 0.085) continue;
+            const sr = 20 + Math.random() * maxR, sA = ((idx % 4) * Math.PI * 2) / 4 + sr * 0.0155 + (Math.random() - 0.5) * 0.8;
+            portraitParticles.push({
+              x: uw / 2 + Math.cos(sA) * sr, y: uh / 2 + Math.sin(sA) * sr * tiltY,
+              tx: ox + x + (Math.random() - 0.5) * step * 0.9, ty: oy + y + (Math.random() - 0.5) * step * 0.9,
+              vx: 0, vy: 0, r: Math.min(255, Math.round(240 + cLum * 15)), g: Math.min(255, Math.round(196 + cLum * 54)), b: Math.min(255, Math.round(126 + cLum * 114)),
+              lum: fInt, size: 0.72 + fInt * 1.55, ease: 0.032 + Math.random() * 0.038, delay: Math.random() * 550,
+              isMicroText: idx % 175 === 0 && cLum > 0.45 && d2 < 0.72, phrase: lovePhrases[idx % lovePhrases.length]
+            });
+            idx++;
           }
         }
-      } else if (mode === 'reveal') {
-        // Warm soft glow behind the portrait
-        const cx = gw / 2, cy = gh / 2 - 24;
-        const halo = gCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.min(gw, gh) * 0.42);
-        halo.addColorStop(0, 'rgba(255, 224, 165, 0.14)');
-        halo.addColorStop(1, 'rgba(6, 9, 19, 0)');
-        gCtx.fillStyle = halo;
-        gCtx.fillRect(0, 0, gw, gh);
-
-        revealProgress = Math.min(1, revealProgress + 0.011);
-        for (let i = 0; i < scanRows.length; i++) {
-          const row = scanRows[i];
-          const p = Math.max(0, Math.min(1, (revealProgress - row.delay * 0.65) / 0.52));
-          const ease = 1 - Math.pow(1 - p, 3);
-          const ox = row.offset * (1 - ease);
-
-          for (let j = 0; j < row.segs.length; j++) {
-            const sg = row.segs[j];
-            const b = sg.intensity;
-            // Warm champagne-gold highlights blending smoothly into navy-black
-            const cr = 255;
-            const cg = Math.floor(215 + b * 36);
-            const cb = Math.floor(158 + b * 78);
-            gCtx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(b * ease * 0.96).toFixed(2)})`;
-            gCtx.fillRect(sg.x + ox, row.y, 2.0, 1.55);
-          }
-        }
+        portraitLoaded = true;
       }
 
-      requestAnimationFrame(animate);
-    }
+      function buildFallbackPortrait() {
+        portraitParticles = []; const cx = uw / 2, cy = uh / 2 - 20, rx = Math.min(uw, uh) * 0.22;
+        for (let i = 0; i < 1800; i++) {
+          const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * rx;
+          portraitParticles.push({ x: cx + Math.cos(a) * rx * 2, y: cy + Math.sin(a) * rx * 0.6, tx: cx + Math.cos(a) * d * 0.85, ty: cy + Math.sin(a) * d, vx: 0, vy: 0, r: 255, g: 224, b: 168, lum: 0.4 + Math.random() * 0.55, size: 1.0 + Math.random() * 1.2, ease: 0.035 + Math.random() * 0.03, delay: Math.random() * 400, isMicroText: false, phrase: '' });
+        }
+        portraitLoaded = true;
+      }
+
+      function startUniverse() {
+        resizeUniverse(); uCanvas.style.display = 'block'; buildGalaxyData();
+        const img = new Image(); img.crossOrigin = 'anonymous'; img.src = '1000042762.jpg';
+        img.onload = () => samplePortrait(img); img.onerror = () => buildFallbackPortrait();
+        setTimeout(() => galaxyControls.classList.add('visible'), 500);
+        if (!animRunning) { animRunning = true; phaseStartTime = performance.now(); requestAnimationFrame(animateUniverse); }
+      }
+
+      uCanvas.addEventListener('pointerdown', (e) => { isDragging = true; lastPointerX = pointerX = e.clientX; lastPointerY = pointerY = e.clientY; pointerSpeedX = 0; });
+      window.addEventListener('pointermove', (e) => {
+        pointerX = e.clientX; pointerY = e.clientY; if (!isDragging) return;
+        const dx = e.clientX - lastPointerX, dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX; lastPointerY = e.clientY; pointerSpeedX = dx;
+        if (phase === 'galaxy' || phase === 'accelerate') { spinVelocity += dx * 0.00055; tiltY = Math.max(0.18, Math.min(0.72, tiltY + dy * 0.0016)); }
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; pointerSpeedX = 0; });
+      window.addEventListener('pointercancel', () => { isDragging = false; pointerSpeedX = 0; });
+
+      morphBtn.addEventListener('click', () => {
+        if (phase !== 'galaxy') return; galaxyControls.classList.remove('visible'); phase = 'accelerate'; phaseStartTime = performance.now();
+        setTimeout(() => { phase = 'morph'; phaseStartTime = performance.now(); setTimeout(() => { phase = 'portrait'; portraitCaption.classList.add('visible'); }, 3400); }, 1500);
+      });
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function animateUniverse(now) {
+        ctx.clearRect(0, 0, uw, uh); const cx = uw / 2, cy = uh / 2;
+        if (phase === 'galaxy' || phase === 'accelerate') {
+          const elapsed = (now - phaseStartTime) / 1000;
+          let accel = 1, disp = 0;
+          if (phase === 'accelerate') { const p = Math.min(1, elapsed / 1.5); accel = 1 + Math.pow(p, 2.2) * 14; disp = Math.max(0, (p - 0.55) / 0.45); }
+          rotAngle += baseSpinSpeed * accel + spinVelocity; spinVelocity *= 0.94;
+          const coreR = Math.min(uw, uh) * (phase === 'accelerate' ? 0.28 + disp * 0.14 : 0.24);
+          const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+          cg.addColorStop(0, 'rgba(255,250,240,0.92)'); cg.addColorStop(0.18, 'rgba(255,232,184,0.55)'); cg.addColorStop(0.45, 'rgba(255,200,120,0.16)'); cg.addColorStop(1, 'rgba(6,9,19,0)');
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < dustStars.length; i++) {
+            const d = dustStars[i], a = d.angle + rotAngle, rs = 1 + easeOutCubic(disp) * 0.65;
+            ctx.fillStyle = d.gold ? `rgba(255,217,150,${(d.alpha * (1 - disp * 0.75)).toFixed(3)})` : `rgba(255,250,240,${(d.alpha * (1 - disp * 0.75)).toFixed(3)})`;
+            ctx.fillRect(cx + Math.cos(a) * d.r * rs, cy + Math.sin(a) * d.r * tiltY * rs + d.zOffset * 0.25, d.size, d.size);
+          }
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          for (let i = 0; i < galaxyParticles.length; i++) {
+            const p = galaxyParticles[i], a = p.angle + rotAngle, depth = (Math.sin(a) + 1) * 0.5, rs = 1 + easeOutCubic(disp) * 0.85;
+            const alpha = p.alpha * (0.38 + depth * 0.62) * (1 - disp); if (alpha < 0.03) continue;
+            ctx.font = `400 ${(p.size * (0.68 + depth * 0.45)).toFixed(1)}px sans-serif`;
+            ctx.fillStyle = p.warmth > 0.35 ? `rgba(255,232,184,${alpha.toFixed(3)})` : `rgba(255,250,240,${alpha.toFixed(3)})`;
+            ctx.fillText(p.phrase, cx + Math.cos(a) * p.r * rs, cy + Math.sin(a) * p.r * tiltY * rs + p.zOffset * 0.35);
+          }
+        } else if ((phase === 'morph' || phase === 'portrait') && portraitLoaded) {
+          const mE = now - phaseStartTime, hp = phase === 'portrait' ? 1 : Math.min(1, mE / 2200);
+          const hg = ctx.createRadialGradient(portraitBounds.cx, portraitBounds.cy, 0, portraitBounds.cx, portraitBounds.cy, portraitBounds.radius * 1.15);
+          hg.addColorStop(0, `rgba(255,217,150,${(0.16 * hp).toFixed(3)})`); hg.addColorStop(0.5, `rgba(255,200,125,${(0.06 * hp).toFixed(3)})`); hg.addColorStop(1, 'rgba(6,9,19,0)');
+          ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(portraitBounds.cx, portraitBounds.cy, portraitBounds.radius * 1.15, 0, Math.PI * 2); ctx.fill();
+          const scatter = phase === 'portrait' && isDragging && Math.abs(pointerSpeedX) > 0.4;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          for (let i = 0; i < portraitParticles.length; i++) {
+            const p = portraitParticles[i]; if (phase === 'morph' && mE < p.delay) continue;
+            if (scatter) {
+              const dx = p.x - pointerX, dy = p.y - pointerY, d2 = dx * dx + dy * dy;
+              if (d2 < 13225) { const dist = Math.sqrt(d2) || 1, f = (1 - dist / 115) * Math.min(24, Math.abs(pointerSpeedX) * 1.4); p.vx += (dx / dist) * f * 0.22 + pointerSpeedX * 0.08; p.vy += (dy / dist) * f * 0.22 + (Math.random() - 0.5) * 0.6; }
+            }
+            p.vx = (p.vx + (p.tx - p.x) * p.ease) * 0.84; p.vy = (p.vy + (p.ty - p.y) * p.ease) * 0.84; p.x += p.vx; p.y += p.vy;
+            ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${Math.min(0.96, p.lum * 1.05).toFixed(3)})`;
+            if (p.isMicroText) { ctx.font = '300 6px sans-serif'; ctx.fillText(p.phrase, p.x, p.y); } else { ctx.fillRect(p.x, p.y, p.size, p.size); }
+          }
+        }
+        requestAnimationFrame(animateUniverse);
+      }
+      window.addEventListener('resize', () => { if (animRunning) { resizeUniverse(); if (phase === 'galaxy') buildGalaxyData(); } });
+    })();
   </script>
 </body>
 </html>
